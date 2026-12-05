@@ -153,7 +153,7 @@ def discover(
     agent_provider: str | None = None,
     reasoning_effort: str | None = DEFAULT_INTELLIGENCE_REASONING_EFFORT,
 ) -> None:
-    """Plan, inspect and curate references. JSON request file or -. Model-backed; Amplifier Agent default."""
+    """Search the library and curate supplied references. JSON request file or -. Model-backed; Amplifier Agent default."""
     result = asyncio.run(
         lib.discover(
             DiscoverRequest.model_validate_json(_request(request)),

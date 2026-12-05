@@ -1,6 +1,6 @@
 # Curiosities Smart Tool
 
-Curiosities is an open-source, library-first reference collection smart tool. It retains originals and selected video excerpts, preserves scoped meaning and provenance, retrieves across project collections, and uses Amplifier Agent for bounded discovery and curation. An optional browser gallery returns selections and feedback to the calling agent.
+Curiosities is an open-source, library-first reference collection smart tool. It retains originals and selected video excerpts, preserves scoped meaning and provenance, retrieves across project collections, and uses Amplifier Agent to search its selected library and curate caller-supplied references. External web/image/video discovery belongs to the calling agent. An optional browser gallery returns selections and feedback to the calling agent.
 
 The initial implementation is available locally. Windows integration tests cover retention, media excerpts, gallery actions, retries, scope and export/import. Platform support and live model/provider combinations require the evidence recorded in [the work record](docs/WORK-RECORD.md).
 
@@ -24,14 +24,14 @@ curiosities gallery SELECTION_ID SELECTION_VERSION
 
 Pass `--library PATH` to choose a library. Otherwise Curiosities uses the operating system's user-data location, or CURIOSITIES_LIBRARY. Reference banks and credentials are not stored in the source repository.
 
-For live discovery, configure an Amplifier model provider. `--model provider/model` is explicit; the runtime never silently falls back. The optional `amplifier-copilot` extra installs Amplifier's Copilot model-provider integration. This still uses Amplifier Agent, not the separate Copilot runtime adapter.
+For model-backed library retrieval and curation, configure an Amplifier model provider. `--model provider/model` is explicit; the runtime never silently falls back. The optional `amplifier-copilot` extra installs Amplifier's Copilot model-provider integration. This still uses Amplifier Agent, not the separate Copilot runtime adapter.
 
 ```bash
-echo '{"intent":"Find landscape composition references","connector":"commons"}' > request.json
+echo '{"intent":"What do we have that evokes warm light?"}' > request.json
 curiosities discover request.json --model github-copilot/gpt-6.2-sol
 ```
 
-Commons searches public Wikimedia Commons files. Callers can supply their own connectors and references. Inspect the result's coverage and warnings: a thumbnail is not full video inspection. Gallery actions are queued for the caller; a Save button does not autonomously download.
+Curiosities searches only the selected library. The caller searches the web using its own tools and supplies identified files/URLs through `seeds` or richer source/preview records through `candidates`. An empty library returns a gap rather than searching externally. Acquisition adapters retrieve specified works; they are not search providers. Inspect the result's coverage and warnings: a thumbnail is not full video inspection. Gallery actions are queued for the caller; a Save button does not autonomously download.
 
 ## Installation
 

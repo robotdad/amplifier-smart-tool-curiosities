@@ -1,6 +1,6 @@
 # Collection and meaning
 
-Status: approved by the user on 2026-12-05. Includes the additional proposals accepted by the user on 2026-12-05. Choices listed under Left open remain engineering decisions.
+Status: approved. See the [work record](../docs/WORK-RECORD.md) for agreement history.
 
 For people saving references, calling agents and the library that retains them. The promise: a retained reference preserves its source, what was actually saved and the meaning assigned to it, so it can be used across projects without confusing their decisions.
 

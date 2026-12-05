@@ -1,6 +1,6 @@
 # Execution and handoff
 
-Status: approved by the user on 2026-12-05. Includes the additional proposals accepted by the user on 2026-12-05. Choices listed under Left open remain engineering decisions.
+Status: approved. See the [work record](../docs/WORK-RECORD.md) for agreement history.
 
 For the calling harness, Curiosities and agents receiving its results. The promise: a bounded assignment produces a usable, truthful return and recoverable state without losing ownership or repeating effects.
 

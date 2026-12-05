@@ -180,8 +180,8 @@ class DiscoverRequest(Record):
     intent: str = Field(min_length=1, max_length=10000)
     project: str | None = None
     collection: str | None = None
-    connector: str = "library"
     seeds: list[Source] = Field(default_factory=list, max_length=100)
+    candidates: list[Candidate] = Field(default_factory=list, max_length=100)
     previous_selection: str | None = None
     previous_version: str | None = None
     feedback: str | None = None

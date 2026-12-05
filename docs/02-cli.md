@@ -48,3 +48,5 @@ REQUEST is a UTF-8 JSON file path; `-` reads stdin. collect/manage/discover call
 See each command's --help for request fields and return types. The library owns actions, acquisition, discovery and gallery behavior.
 
 Reasoning effort defaults to `low`. Higher effort is an explicit override, for example `--reasoning-effort high`; Curiosities does not escalate it automatically.
+
+`discover` searches the selected library or reviews supplied `seeds`/`candidates`. External search is the caller's responsibility. The former JSON `connector` field is rejected. Acquisition of supplied URLs remains available; saved-library data requires no migration.

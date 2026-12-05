@@ -1,14 +1,19 @@
 """Connected reference journeys with real files, media and deterministic model doubles."""
 
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Generator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import timedelta
 import hashlib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from io import BytesIO
 import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
+from threading import Thread
 from typing import Any
 from urllib.error import HTTPError
 from urllib.parse import urlparse
@@ -17,6 +22,7 @@ from zipfile import ZipFile
 
 import jsonschema
 from PIL import Image
+from pydantic import ValidationError
 import pytest
 from typer.testing import CliRunner
 
@@ -25,6 +31,7 @@ from curiosities.cli import app
 from curiosities.intelligence.schemas import AgentEvent, AgentRequest, AgentResult, Steering
 from curiosities.library.models import (
     Annotation,
+    Candidate,
     DiscoverRequest,
     DiscoveryResult,
     GalleryRequest,
@@ -336,7 +343,7 @@ async def test_model_discovery_then_exact_save_and_refinement(tmp_path: Path, pi
     assert result.selection.id in fake.requests[-2].initial_message
 
 
-async def test_cost_cap_fails_before_inference_and_cancel_drains(tmp_path: Path) -> None:
+async def test_cost_cap_fails_before_inference_and_cancel_drains(tmp_path: Path, picture: Path) -> None:
     fake = Researcher(block=True)
     with pytest.raises(CuriositiesError, match="dollar cap"):
         await lib.discover(
@@ -345,7 +352,7 @@ async def test_cost_cap_fails_before_inference_and_cancel_drains(tmp_path: Path)
             intelligence=fake,
         )
     assert fake.requests == []
-    request = DiscoverRequest(intent="Find references")
+    request = DiscoverRequest(intent="Find references", seeds=[Source(location=str(picture))])
     task = asyncio.create_task(lib.discover(request, tmp_path / "library", intelligence=fake))
     while not fake.runs:
         await asyncio.sleep(0)
@@ -440,10 +447,10 @@ async def test_checkpoint_preview_and_feedback_survive_export(tmp_path: Path, pi
 
 @pytest.mark.parametrize("effort", [None, "medium", "high", "xhigh", "max"])
 async def test_discovery_effort_defaults_low_and_preserves_explicit_overrides(
-    tmp_path: Path, effort: ReasoningEffort | None
+    tmp_path: Path, picture: Path, effort: ReasoningEffort | None
 ) -> None:
     fake = Researcher()
-    request = DiscoverRequest(intent="Find reference compositions")
+    request = DiscoverRequest(intent="Find reference compositions", seeds=[Source(location=str(picture))])
     if effort is None:
         await lib.discover(request, tmp_path / "library", intelligence=fake)
     else:
@@ -478,3 +485,152 @@ def test_cli_effort_defaults_low_and_preserves_explicit_overrides(
 def test_low_level_agent_request_defaults_low() -> None:
     request = AgentRequest(initial_message="Plan a query", model="test", timeout_seconds=1)
     assert request.reasoning_effort == "low"
+
+
+async def test_empty_library_returns_gap_without_model_or_acquisition(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from curiosities.library import media
+
+    def unexpected_fetch(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("An empty library query must not initiate acquisition or external search")
+
+    monkeypatch.setattr(media, "urlopen", unexpected_fetch)
+    request = DiscoverRequest(intent="Find ruins in the desert")
+    result = await lib.discover(request, tmp_path / "empty")
+    assert result.status == "exhausted"
+    assert result.selection.candidates == []
+    assert "caller can search externally" in " ".join(result.warnings)
+    assert await lib.discover(request, tmp_path / "empty") == result
+
+
+async def test_library_semantic_search_stays_off_network_and_preserves_legacy_reference(
+    tmp_path: Path, picture: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from curiosities.library import media
+
+    root = tmp_path / "library"
+    saved = lib.collect(
+        SaveRequest(
+            source=Source(
+                location=str(picture),
+                title="Warm rock-cut facade",
+                context={"connector": "commons", "source_page": "https://example.org/original"},
+            ),
+            note="Lighting from underneath",
+            project="a",
+        ),
+        root,
+    )
+    store = Store(root)
+    before = {kind: store.rows(kind) for kind in ("reference", "annotation", "receipt")}
+    original = next(a for a in store.reference(saved.reference_id).assets if a.role == "original")
+    original_bytes = store.asset_path(original).read_bytes()
+
+    def no_network(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("Library-only search must not acquire external material")
+
+    monkeypatch.setattr(media, "urlopen", no_network)
+    monkeypatch.setattr(media, "fetch", no_network)
+    result = await lib.discover(
+        DiscoverRequest(intent="What evokes warm light?", project="a"), root, intelligence=Researcher()
+    )
+    assert result.status == "complete"
+    assert result.selection.candidates[0].reference_id == saved.reference_id
+    assert {kind: store.rows(kind) for kind in before} == before
+    assert store.asset_path(original).read_bytes() == original_bytes
+    assert store.reference(saved.reference_id).source.context["connector"] == "commons"
+    # A stored checkpoint's obsolete search provenance remains readable data.
+    store.put(
+        "run",
+        "legacy",
+        {"request": {"connector": "commons"}, "terminal": True, "result": result.model_dump(mode="json")},
+    )
+    assert DiscoveryResult.model_validate(store.get("run", "legacy")["result"]).selection.id == result.selection.id
+
+
+@contextmanager
+def supplied_media_server(picture: Path) -> Generator[tuple[str, list[str]]]:
+    original = picture.read_bytes()
+    preview = BytesIO()
+    Image.new("RGB", (40, 30), "#987654").save(preview, format="PNG")
+    requests: list[str] = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:
+            pass
+
+        def do_GET(self) -> None:
+            requests.append(self.path)
+            payload = preview.getvalue() if self.path == "/preview.png" else original
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}", requests
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+async def test_supplied_url_preview_then_original_save_and_portable_reuse(tmp_path: Path, picture: Path) -> None:
+    root = tmp_path / "library"
+    with supplied_media_server(picture) as (base, requests):
+        candidate = Candidate(
+            id="caller-result-1",
+            source=Source(
+                location=base + "/original.png",
+                title="Caller-found reference",
+                context={"source_page": "https://example.org/reference", "discovered_by": "calling-agent"},
+            ),
+            preview_url=base + "/preview.png",
+        )
+        result = await lib.discover(
+            DiscoverRequest(intent="Review the reference I found", candidates=[candidate]),
+            root,
+            intelligence=Researcher(),
+        )
+        assert result.status == "complete"
+        assert requests == ["/preview.png"]
+        assert result.selection.candidates[0].id == "caller-result-1"
+        assert lib.manage(ManageRequest(action="retrieve"), root)["references"] == []
+        saved = lib.collect(
+            SaveRequest(
+                selection_id=result.selection.id, selection_version=result.selection.version, item_id=candidate.id
+            ),
+            root,
+        )
+        assert saved.status == "complete"
+        assert requests == ["/preview.png", "/original.png"]
+        ref = Store(root).reference(saved.reference_id)
+        original = next(a for a in ref.assets if a.role == "original")
+        assert Store(root).asset_path(original).read_bytes() == picture.read_bytes()
+        archive = tmp_path / "references.zip"
+        lib.manage(ManageRequest(action="export", path=archive), root)
+    moved = tmp_path / "moved"
+    lib.manage(ManageRequest(action="import", path=archive), moved)
+    reused = await lib.discover(DiscoverRequest(intent="Reuse my reference"), moved, intelligence=Researcher())
+    assert reused.status == "complete"
+    assert reused.selection.candidates[0].reference_id == saved.reference_id
+    assert requests == ["/preview.png", "/original.png"]
+
+
+def test_obsolete_search_configuration_is_rejected_before_execution() -> None:
+    with pytest.raises(ValidationError, match="connector"):
+        DiscoverRequest.model_validate({"intent": "Find references", "connector": "commons"})
+    result = subprocess.run(
+        [sys.executable, "-m", "curiosities.cli", "discover", "-"],
+        input='{"intent":"Find references","connector":"commons"}',
+        text=True,
+        capture_output=True,
+        timeout=15,
+    )
+    assert result.returncode == 1
+    assert "connector" in result.stderr

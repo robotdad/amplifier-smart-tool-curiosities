@@ -11,7 +11,6 @@ from curiosities.capabilities.manage import manage as manage_module
 from curiosities.core import manifest
 from curiosities.core import skill as skill_module
 from curiosities.intelligence.interface import Intelligence
-from curiosities.library.connectors import SearchConnector
 from curiosities.library.models import (
     DiscoverRequest,
     DiscoveryResult,
@@ -66,12 +65,9 @@ async def discover(
     agent_provider: AgentProvider | None = None,
     model: str | None = None,
     reasoning_effort: ReasoningEffort | None = DEFAULT_INTELLIGENCE_REASONING_EFFORT,
-    connector: SearchConnector | None = None,
 ) -> DiscoveryResult:
-    """Run bounded query planning and curation using Amplifier Agent by default."""
-    return await discover_module.discover(
-        request, library, intelligence, agent_provider, model, reasoning_effort, connector
-    )
+    """Retrieve from the selected library and curate caller-supplied references using Amplifier Agent."""
+    return await discover_module.discover(request, library, intelligence, agent_provider, model, reasoning_effort)
 
 
 def gallery(request: GalleryRequest, library: Path | None = None) -> gallery_module.Gallery:

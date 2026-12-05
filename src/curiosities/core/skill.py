@@ -36,7 +36,7 @@ CAPABILITIES = (
     ),
     Capability(
         "discover",
-        "Plan, inspect and curate a bounded reference selection.",
+        "Search the selected library and curate caller-supplied references.",
         True,
         "capabilities/discover/skills/skill_discover.md",
     ),

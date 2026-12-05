@@ -1,6 +1,6 @@
 # Discovery and review
 
-Status: approved by the user on 2026-12-05. Clarified on 2026-12-05 at the user's request: external search belongs to the caller; Curiosities search is limited to its selected library and supplied candidates. Choices listed under Left open remain engineering decisions.
+Status: approved. See the [work record](../docs/WORK-RECORD.md) for agreement history.
 
 For people looking for references, calling agents and Curiosities. The promise: Curiosities finds relevant works within its selected library and inspects, organizes and presents references supplied by the caller. The calling agent owns discovery of new works on the external web.
 

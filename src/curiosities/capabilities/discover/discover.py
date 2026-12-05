@@ -1,4 +1,4 @@
-"""Bounded model-backed query planning and evidence-aware curation."""
+"""Bounded semantic library retrieval and curation of supplied references."""
 
 import asyncio
 from datetime import timedelta
@@ -13,7 +13,6 @@ from PIL import Image
 
 from curiosities.intelligence.interface import Intelligence, select_intelligence
 from curiosities.intelligence.schemas import AgentRequest
-from curiosities.library.connectors import SearchConnector, connector_by_name
 from curiosities.library.media import acquire
 from curiosities.library.models import (
     AssetRole,
@@ -121,7 +120,6 @@ async def discover(
     agent_provider: AgentProvider | None = None,
     model: str | None = None,
     reasoning_effort: ReasoningEffort | None = DEFAULT_INTELLIGENCE_REASONING_EFFORT,
-    connector: SearchConnector | None = None,
 ) -> DiscoveryResult:
     store = Store(library)
     limits = store.limits(request.limits)
@@ -157,6 +155,33 @@ async def discover(
             )
         if checkpoint["terminal"]:
             return DiscoveryResult.model_validate(checkpoint["result"])
+    if (
+        not request.seeds
+        and not request.candidates
+        and not (prior and prior.candidates)
+        and not store.search("", request.collection, request.project)
+    ):
+        selection = WorkingSet(intent=request.intent, project=request.project, candidates=[])
+        result = DiscoveryResult(
+            request_id=request.request_id,
+            status="exhausted",
+            selection=selection,
+            warnings=[
+                "The selected library has no retained references in this scope. The caller can search externally and supply identified candidates through seeds or candidates; Curiosities does not perform external search."
+            ],
+        )
+        store.save_selection(selection)
+        store.put(
+            "run",
+            request.request_id,
+            {
+                "fingerprint": fingerprint,
+                "request": request.model_dump(mode="json"),
+                "terminal": True,
+                "result": result.model_dump(mode="json"),
+            },
+        )
+        return result
     agent, chosen_model = select_intelligence(intelligence, agent_provider, model, DEFAULT_INTELLIGENCE_MODELS)
     with store.lock:
         current = store.maybe("run", request.request_id)
@@ -222,7 +247,7 @@ async def discover(
                 chosen_model,
                 reasoning_effort,
                 prompt
-                + "\nPlan varied, concise search queries only. For Commons file search use one or two concrete subject keywords per query; include a broad fallback. Avoid full descriptive sentences and overconstrained style terms. Context: "
+                + "\nPlan concise queries for the selected reference library only. Do not formulate external web queries or invent URLs. Use subject and evocative terms to retrieve existing references. Context: "
                 + json.dumps(context),
                 planner_schema,
                 limits.seconds,
@@ -230,7 +255,10 @@ async def discover(
             queries = [q[:500] for q in planned["queries"][: limits.attempts] if isinstance(q, str) and q.strip()] or [
                 request.intent
             ]
-            candidates = [Candidate(source=s, reason="Supplied seed.") for s in request.seeds]
+            candidates = [c.model_copy(deep=True) for c in request.candidates]
+            candidates.extend(Candidate(source=s, reason="Caller-supplied reference.") for s in request.seeds)
+            if prior:
+                candidates.extend(c.model_copy(deep=True) for c in prior.candidates)
             relevant = {}
             for query in [request.intent, *queries]:
                 for ref in store.search(query, request.collection, request.project):
@@ -246,29 +274,13 @@ async def discover(
                         reason="Existing retained reference.",
                     )
                 )
-            selected_connector = connector or connector_by_name(request.connector)
-            for query in queries:
-                if selected_connector is None:
-                    break
-                try:
-                    hits = await asyncio.to_thread(
-                        selected_connector.search,
-                        query,
-                        limits.candidates,
-                        max(0.1, limits.seconds - (time.monotonic() - started)),
-                    )
-                    candidates.extend(hits)
-                except Exception as error:
-                    result.warnings.append(f"Search failed: {error}")
-                unique: dict[str, Candidate] = {}
-                for item in candidates:
-                    unique.setdefault(item.source.location + str(item.source.excerpt), item)
-                selection.candidates = list(unique.values())[: limits.candidates]
-                checkpoint_result()
-            if selected_connector is None:
-                selection.candidates = candidates[: limits.candidates]
+            unique: dict[str, Candidate] = {}
+            for item in candidates:
+                unique.setdefault(item.source.location + str(item.source.excerpt), item)
+            selection.candidates = list(unique.values())[: limits.candidates]
+            checkpoint_result()
             result.warnings.append(
-                "External hits are metadata-only unless inspection coverage explicitly says otherwise. No candidates automatically retained."
+                "Candidates come only from the selected library or caller-supplied references. Originals are retained only by an explicit save."
             )
             evidence: list[dict[str, Any]] = []
             images: list[Path] = []

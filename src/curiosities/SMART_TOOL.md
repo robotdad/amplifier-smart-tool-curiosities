@@ -57,7 +57,7 @@ wrapper over it, so anything you can do from the shell you can also do from Pyth
 
 ## When to reach for it
 
-- Discover varied sources, retain originals or exact excerpts, annotate selected qualities and retrieve references across project collections.
+- Search the selected library, inspect caller-supplied references, retain originals or exact excerpts and preserve selected qualities across project collections. The caller owns external search.
 - Present exact working sets in an optional browser gallery and return scoped actions to the calling harness.
 
 ## Before writing code
