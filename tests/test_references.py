@@ -26,6 +26,7 @@ from curiosities.intelligence.schemas import AgentEvent, AgentRequest, AgentResu
 from curiosities.library.models import (
     Annotation,
     DiscoverRequest,
+    DiscoveryResult,
     GalleryRequest,
     Limits,
     ManageRequest,
@@ -35,7 +36,7 @@ from curiosities.library.models import (
     now,
 )
 from curiosities.library.store import Store
-from curiosities.schemas import CuriositiesError
+from curiosities.schemas import CuriositiesError, ReasoningEffort
 
 
 @pytest.fixture
@@ -435,3 +436,45 @@ async def test_checkpoint_preview_and_feedback_survive_export(tmp_path: Path, pi
     assert restored.feedback[0].text == "Use this arrangement"
     assert restored.candidates[0].preview_asset is not None
     assert Store(moved).asset_path(restored.candidates[0].preview_asset).is_file()
+
+
+@pytest.mark.parametrize("effort", [None, "medium", "high", "xhigh", "max"])
+async def test_discovery_effort_defaults_low_and_preserves_explicit_overrides(
+    tmp_path: Path, effort: ReasoningEffort | None
+) -> None:
+    fake = Researcher()
+    request = DiscoverRequest(intent="Find reference compositions")
+    if effort is None:
+        await lib.discover(request, tmp_path / "library", intelligence=fake)
+    else:
+        await lib.discover(request, tmp_path / "library", intelligence=fake, reasoning_effort=effort)
+    assert len(fake.requests) == 2
+    assert [call.reasoning_effort for call in fake.requests] == [effort or "low"] * 2
+
+
+@pytest.mark.parametrize("effort", [None, "medium", "high", "xhigh", "max"])
+def test_cli_effort_defaults_low_and_preserves_explicit_overrides(
+    monkeypatch: pytest.MonkeyPatch, effort: ReasoningEffort | None
+) -> None:
+    captured: list[ReasoningEffort | None] = []
+
+    async def discover(request: DiscoverRequest, library: Path | None = None, **kwargs: Any) -> DiscoveryResult:
+        captured.append(kwargs["reasoning_effort"])
+        return DiscoveryResult(
+            request_id=request.request_id,
+            status="exhausted",
+            selection=WorkingSet(intent=request.intent, candidates=[]),
+        )
+
+    monkeypatch.setattr(lib, "discover", discover)
+    args = ["discover", "-"]
+    if effort is not None:
+        args += ["--reasoning-effort", effort]
+    result = CliRunner().invoke(app, args, input='{"intent":"Find compositions"}')
+    assert result.exit_code == 1
+    assert captured == [effort or "low"]
+
+
+def test_low_level_agent_request_defaults_low() -> None:
+    request = AgentRequest(initial_message="Plan a query", model="test", timeout_seconds=1)
+    assert request.reasoning_effort == "low"

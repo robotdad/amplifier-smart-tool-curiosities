@@ -79,3 +79,9 @@ Limits: Windows exercised; Linux/macOS execution remains unverified. Video inspe
 Final verification: 149 passed, one skipped; all prek checks passed; final Smart Tool Creator conformance 17/17. The rebuilt wheel installed in an isolated environment without provider extras, rendered every capability skill and completed a deterministic original save. A fresh-library external Commons discovery without seeds completed with three visually inspected/curated candidates (external-result.json). Source/test/dependency fingerprint: 9c03c579be500fc77ce7e5a35c1491f3f890bee81c7310f99517046878061b27. The Edge gallery was rechecked after presentation fixes and left open as a temporary local demo.
 
 Final deadline/idempotency review included provider preflight in the bounded run and rechecks terminal requests under the mutation lock. Reverified: 149 passed, one skipped; all prek checks passed. Final source/test/dependency fingerprint: 287e08addf89ae5f2a050252e3bf9abf3dfddd424838bd8b9bc5da12486fbfcb.
+
+## 2026-12-05 - Low reasoning effort by default
+
+User requested low as the default with higher effort available only by explicit override. Changed the shared default to low and made the CLI use that shared constant. Updated README, library/CLI documentation and discovery skill. Added regressions that inspect model requests for default low and explicit medium/high/xhigh/max through both the library and CLI, plus the low-level AgentRequest default. Existing historical high-effort entries above describe prior revisions. No automatic escalation or provider/model change was added.
+
+Verification for the low-default revision: 160 tests passed, one skipped; lock, lint, formatting and type checks passed. Updated the existing Copilot adapter test to expect low when effort is omitted. No live model calls were needed for this change.

@@ -21,7 +21,7 @@ from typer.models import CommandFunctionType
 from curiosities import lib
 from curiosities.core.skill import DISTRIBUTION
 from curiosities.library.models import DiscoverRequest, ManageRequest, SaveRequest
-from curiosities.schemas import AgentProvider, CuriositiesError, ReasoningEffort
+from curiosities.schemas import DEFAULT_INTELLIGENCE_REASONING_EFFORT, AgentProvider, CuriositiesError, ReasoningEffort
 
 
 class CapabilityCommand(TyperCommand):
@@ -151,7 +151,7 @@ def discover(
     library: Path | None = None,
     model: str | None = None,
     agent_provider: str | None = None,
-    reasoning_effort: str | None = "high",
+    reasoning_effort: str | None = DEFAULT_INTELLIGENCE_REASONING_EFFORT,
 ) -> None:
     """Plan, inspect and curate references. JSON request file or -. Model-backed; Amplifier Agent default."""
     result = asyncio.run(

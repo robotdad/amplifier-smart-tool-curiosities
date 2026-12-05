@@ -9,7 +9,7 @@ Collects, annotates and connects creative references, preserving what makes them
 This is a [Smart Tool](https://github.com/microsoft/amplifier-smart-tools) which is a library with a thin CLI over it and model-backed capabilities sit behind an interface so many providers can be used.
 We support [GitHub Copilot SDK](https://github.com/github/copilot-sdk), [Amplifier Agent](https://github.com/microsoft/amplifier-agent), the [OpenAI Codex SDK](https://github.com/openai/codex/tree/main/sdk/python), and the [Claude Agent SDK](https://github.com/anthropics/claude-agent-sdk-python).
 
-Amplifier Agent is the default runtime, with no silent fallback. The generated default model remains `openai/gpt-6.2-sol`; live model access has not been qualified. Other adapters remain explicit options.
+Amplifier Agent is the default runtime, with no silent fallback. The generated default model remains `openai/gpt-6.2-sol`; live model access has not been qualified. Other adapters remain explicit options. Reasoning effort defaults to `low`; higher effort requires an explicit `--reasoning-effort medium|high|xhigh|max` override, or `reasoning_effort` in Python.
 
 ## Try it
 

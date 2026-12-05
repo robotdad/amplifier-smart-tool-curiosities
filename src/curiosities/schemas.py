@@ -14,7 +14,7 @@ DEFAULT_INTELLIGENCE_MODELS: dict[AgentProvider, str] = {
     "codex": "gpt-6.2-sol",
     "claude": "claude-opus-5-5",
 }
-DEFAULT_INTELLIGENCE_REASONING_EFFORT: ReasoningEffort = "high"
+DEFAULT_INTELLIGENCE_REASONING_EFFORT: ReasoningEffort = "low"
 
 
 class IntelligenceModel(BaseModel):

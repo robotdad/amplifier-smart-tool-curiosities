@@ -1,6 +1,6 @@
 # Discover and curate references
 
-Model-backed. CLI: `curiosities discover REQUEST --library PATH --model provider/model --agent-provider amplifier-agent --reasoning-effort high`. Library: `await lib.discover(DiscoverRequest(...), library, intelligence=..., agent_provider=..., model=..., reasoning_effort=..., connector=...)`.
+Model-backed. CLI: `curiosities discover REQUEST --library PATH --model provider/model --agent-provider amplifier-agent --reasoning-effort low`. Library: `await lib.discover(DiscoverRequest(...), library, intelligence=..., agent_provider=..., model=..., reasoning_effort=..., connector=...)`.
 
 Request intent is natural language; optional project, collection, seeds (Source records), connector (library, commons or installed entry-point name), limits and request_id. Refine using previous_selection, previous_version and feedback in the same project. A changed request needs a new ID; repeating a terminal request returns its checkpoint.
 
@@ -13,3 +13,5 @@ Limits: seconds=120, candidates=12, inspections=6, attempts=3, max_bytes=512MiB 
 Return DiscoveryResult with status, request_id, immutable selection id/version, exact candidate IDs, sources, previews, reasons, inspection coverage, warnings and cost (unknown when unmeasured). Only an inspected, nonempty selection without acquisition failures can be complete. Empty results are exhausted; failures/limits preserve partial checkpoints. Cancellation drains model runs and checkpoints partial work. Background HTTP inspection can finish its bounded request after caller cancellation but performs no library mutation.
 
 Then show the packet or start gallery. Collect exact selected items separately. Do not interpret saved material as production approval or promote project feedback globally.
+
+Reasoning effort defaults to low in both the library and CLI. Higher effort requires an explicit override: reasoning_effort="medium"/"high"/"xhigh"/"max" in Python or --reasoning-effort with that value in the CLI, subject to model support. There is no automatic effort escalation. Passing None from Python omits the provider setting.

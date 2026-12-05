@@ -39,10 +39,12 @@ curiosities list-intelligence-models
 ```bash
 curiosities collect REQUEST [--library PATH]
 curiosities manage REQUEST [--library PATH]
-curiosities discover REQUEST [--library PATH] [--model provider/model] [--agent-provider amplifier-agent] [--reasoning-effort high]
+curiosities discover REQUEST [--library PATH] [--model provider/model] [--agent-provider amplifier-agent] [--reasoning-effort low]
 curiosities gallery SELECTION_ID SELECTION_VERSION [--library PATH] [--port 0]
 ```
 
 REQUEST is a UTF-8 JSON file path; `-` reads stdin. collect/manage/discover call the corresponding library function and print JSON. A partial acquisition returns a qualified receipt. Blocked, exhausted or cancelled discovery exits 1 after printing its result. A malformed request exits nonzero with an explanation. Gallery prints its private loopback URL and runs until Ctrl+C; callers can use the library handle instead.
 
 See each command's --help for request fields and return types. The library owns actions, acquisition, discovery and gallery behavior.
+
+Reasoning effort defaults to `low`. Higher effort is an explicit override, for example `--reasoning-effort high`; Curiosities does not escalate it automatically.
