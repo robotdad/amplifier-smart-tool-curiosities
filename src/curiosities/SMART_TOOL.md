@@ -12,6 +12,10 @@ platforms:
   - macos
   - windows
 requires:
+  - name: ffmpeg
+    purpose: Video thumbnails and time excerpts require FFmpeg and FFprobe on PATH. Other media and metadata paths work without them.
+    optional: true
+    install: https://ffmpeg.org/download.html
   - name: gh
     purpose: >-
       Generates the token that signs in to GitHub Copilot, for the copilot agent provider.
@@ -53,7 +57,8 @@ wrapper over it, so anything you can do from the shell you can also do from Pyth
 
 ## When to reach for it
 
-- Collects, annotates and connects creative references, preserving what makes them useful across projects.
+- Search the selected library, inspect caller-supplied references, retain originals or exact excerpts and preserve selected qualities across project collections. The caller owns external search.
+- Present exact working sets in an optional browser gallery and return scoped actions to the calling harness.
 
 ## Before writing code
 

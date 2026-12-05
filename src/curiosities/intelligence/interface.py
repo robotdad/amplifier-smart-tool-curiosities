@@ -11,7 +11,7 @@ from typing import Protocol
 
 from curiosities.core.skill import DISTRIBUTION, repository_url
 from curiosities.intelligence.schemas import IMAGE_MEDIA_TYPES, AgentEvent, AgentRequest, AgentResult, Steering
-from curiosities.schemas import AGENT_PROVIDERS, AgentProvider, CuriositiesError
+from curiosities.schemas import DEFAULT_AGENT_PROVIDER, AgentProvider, CuriositiesError
 
 # The import each agent provider's SDK answers to; its extra is named after the agent provider.
 SDK_MODULES: dict[AgentProvider, str] = {
@@ -99,27 +99,16 @@ def installed(agent_provider: AgentProvider) -> bool:
 
 
 def resolve_agent_provider(agent_provider: AgentProvider | None = None) -> AgentProvider:
-    """The named agent provider when it is installed, else the first installed one in `AGENT_PROVIDERS` order."""
-    if agent_provider is not None:
-        if not installed(agent_provider):
-            raise CuriositiesError(
-                code="agent-provider-not-installed",
-                message=f"The {agent_provider} agent provider is not installed.",
-                remedy=f"Install curiosities with it: `uv tool install {_install_source(agent_provider)}`, or "
-                f"`uv add {_install_source(agent_provider)}` in a project that uses the library.",
-            )
-        return agent_provider
-    for candidate in AGENT_PROVIDERS:
-        if installed(candidate):
-            return candidate
-    raise CuriositiesError(
-        code="no-agent-provider",
-        message="Model-backed capabilities need an agent provider and none is installed.",
-        remedy=f"Install curiosities with every one: `uv tool install {_install_source('all')}`, or put "
-        + " or ".join(f"[{candidate}]" for candidate in AGENT_PROVIDERS)
-        + " in place of [all] for just one. Use `uv add` instead of `uv tool install` in a project that uses the "
-        "library.",
-    )
+    """Use the named provider or Amplifier Agent; never silently switch runtimes."""
+    selected = agent_provider or DEFAULT_AGENT_PROVIDER
+    if not installed(selected):
+        raise CuriositiesError(
+            code="agent-provider-not-installed",
+            message=f"The {selected} agent provider is not installed.",
+            remedy=f"Install curiosities with it: `uv tool install {_install_source(selected)}`, or "
+            f"`uv add {_install_source(selected)}` in a project that uses the library.",
+        )
+    return selected
 
 
 def resolve_intelligence(agent_provider: AgentProvider | None = None, model: str | None = None) -> Intelligence:
@@ -155,14 +144,14 @@ def select_intelligence(
     """The intelligence a capability runs through and the model it asks for.
 
     An injected intelligence wins over `agent_provider`, which then only picks the default model; with neither
-    named, that default is the first agent provider's, since nothing about an injected implementation says which
+    named, that default is Amplifier Agent's, since nothing about an injected implementation says which
     agent provider it speaks for.
     """
     if intelligence is None:
         agent_provider = resolve_agent_provider(agent_provider)
         model = default_models[agent_provider] if model is None else model
         return resolve_intelligence(agent_provider, model), model
-    return intelligence, default_models[agent_provider or AGENT_PROVIDERS[0]] if model is None else model
+    return intelligence, default_models[agent_provider or DEFAULT_AGENT_PROVIDER] if model is None else model
 
 
 def state_directory(agent_provider: AgentProvider) -> Path:

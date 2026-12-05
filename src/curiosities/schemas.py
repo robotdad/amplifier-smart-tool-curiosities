@@ -4,7 +4,8 @@ from pydantic import BaseModel, Field
 
 ReasoningEffort = Literal["low", "medium", "high", "xhigh", "max"]
 AgentProvider = Literal["copilot", "amplifier-agent", "codex", "claude"]
-# Also the order an agent provider is picked in when none is named.
+# Available adapters; omission selects DEFAULT_AGENT_PROVIDER.
+DEFAULT_AGENT_PROVIDER: AgentProvider = "amplifier-agent"
 AGENT_PROVIDERS: tuple[AgentProvider, ...] = ("copilot", "amplifier-agent", "codex", "claude")
 
 DEFAULT_INTELLIGENCE_MODELS: dict[AgentProvider, str] = {
@@ -13,7 +14,7 @@ DEFAULT_INTELLIGENCE_MODELS: dict[AgentProvider, str] = {
     "codex": "gpt-6.2-sol",
     "claude": "claude-opus-5-5",
 }
-DEFAULT_INTELLIGENCE_REASONING_EFFORT: ReasoningEffort = "high"
+DEFAULT_INTELLIGENCE_REASONING_EFFORT: ReasoningEffort = "low"
 
 
 class IntelligenceModel(BaseModel):

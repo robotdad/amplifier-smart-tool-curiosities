@@ -571,3 +571,25 @@ async def test_a_folder_session_store_keeps_transcripts_it_can_load_from_any_pro
     assert await store.list_subkeys(main) == ["subagents/agent-1"]
     await store.delete(main)
     assert (await store.load(main), await store.load(sub)) == (None, None)
+
+
+def test_skill_publication_survives_a_transient_rename_lock(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from curiosities.intelligence import claude as adapter
+
+    folder = tmp_path / "source" / "example"
+    folder.mkdir(parents=True)
+    (folder / "SKILL.md").write_text("A skill", encoding="utf-8")
+    monkeypatch.setattr(adapter, "state_directory", lambda provider: tmp_path / "state")
+    original = Path.rename
+    calls = []
+
+    def locked_once(path: Path, target: Path) -> Path:
+        calls.append(path)
+        if len(calls) == 1:
+            raise PermissionError("Transient scanner lock")
+        return original(path, target)
+
+    monkeypatch.setattr(Path, "rename", locked_once)
+    plugin = skills_plugin([folder.parent])
+    assert (plugin / "skills" / "example" / "SKILL.md").read_text(encoding="utf-8") == "A skill"
+    assert len(calls) == 2

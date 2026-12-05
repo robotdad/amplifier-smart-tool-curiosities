@@ -1,0 +1,77 @@
+kind: tool
+key: curiosities
+name: Curiosities
+title: Curiosities | Keep what caught your eye.
+description: A reference library for creative agents. Keep original works, remember what mattered, and find them again across projects.
+promise:
+  - Keep what
+  - caught your eye.
+standfirst: A reference library for creative agents. Save the work, remember what mattered, and find the right inspiration again.
+tint: '#d4b886'
+accent: '#526b59'
+prompt: Go to https://github.com/robotdad/amplifier-smart-tool-curiosities and install Curiosities and its skill. Use Amplifier Agent and preserve any existing library.
+prerequisites: Python 3.13+ and uv. Saving and managing references need no model. Semantic library search uses your configured model through Amplifier Agent.
+links:
+  - label: Read the guide
+    url: https://github.com/robotdad/amplifier-smart-tool-curiosities/blob/main/docs/01-library.md
+requests:
+  title: Then ask your agent
+  items:
+    - Save these two references and remember what I liked about each.
+    - What do we have that evokes warm lamplight in a Victorian interior?
+    - Show the references we saved for their sense of scale.
+sections:
+  - kind: media
+    image: site/assets/reference-desk.svg
+    alt: Illustrated reference cards distinguish lighting, architecture and motion, with a selected lighting note attached to one work.
+    width: 1440
+    height: 740
+    caption: An illustrated example of reference materials and scoped notes. These are original vector illustrations, not a screenshot or a personal collection.
+  - kind: cards
+    id: features
+    title: Keep the work. Keep the reason.
+    items:
+      - title: Originals, retained
+        text: Save identified files and URLs, including whole videos. Select an excerpt when only part matters. Receipts say exactly what was acquired.
+        icon: box
+      - title: Meaning, in context
+        text: Remember the lighting in one image, the scale in another, or a useful camera move. Keep your feedback distinct from an agent's interpretation.
+        icon: chat
+      - title: Connections, recovered
+        text: Search the selected library across collections and project uses. Retrieve works with their source, annotations and inspection coverage.
+        icon: search
+  - kind: steps
+    title: From a spark to a reference.
+    items:
+      - [Find and react, Your agent finds material using its own search tools. Pick what matters and tell it why.]
+      - [Keep and annotate, Curiosities acquires the identified works and retains your notes with source context.]
+      - [Return and reconnect, Ask what the library already holds for a new creative situation.]
+  - kind: blocks
+    title: Built for the agent you work with.
+    text: A Python library with a thin CLI and an installable agent skill. Amplifier Agent is the default runtime for semantic retrieval and curation.
+    items:
+      - title: Headless by default
+        text: Your calling agent owns the conversation, external search and presentation. Curiosities owns the selected library and acquisition of supplied references.
+      - title: An optional gallery
+        text: Browse an addressable selection in a local gallery. Selections and comments return to the caller; a gallery is never required to save or retrieve.
+      - title: Your library travels
+        text: Use a configurable local library, overlapping collections and project-scoped notes. Export and import records with media.
+        own: true
+  - kind: cards
+    title: Start with what you already have.
+    text: Deterministic saving works without model credentials. Configure a model when you want semantic library search or candidate curation.
+    items:
+      - title: Save a reference
+        text: Supply a local file or an identified URL. Originals are retained by default; inaccessible or incomplete acquisitions are reported.
+        icon: box
+      - title: Search your library
+        text: Ask what evokes a mood, composition or technique. Curiosities searches retained works and candidates supplied by your agent, without searching external sites.
+        icon: search
+  - kind: blocks
+    title: Small tool. Clear ownership.
+    text: Curiosities is maintained by robotdad. This site uses the shared Amplifier Smart Tools theme.
+    items:
+      - title: Current release
+        text: Version 0.1.0. Windows workflows have integration evidence; broader platform and provider qualification remains ongoing. Coverage is stated per medium, and uninspected content stays visible.
+      - title: Source and agreements
+        text: The repository includes the vision, contracts, library and CLI documentation, and a work record of verification and limitations.

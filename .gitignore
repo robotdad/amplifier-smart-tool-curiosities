@@ -223,3 +223,10 @@ __marimo__/
 
 # Generated website
 _site/
+
+# User libraries are never product source.
+library.sqlite3
+library.sqlite3-*
+mutation.lock
+/objects/
+/temporary/

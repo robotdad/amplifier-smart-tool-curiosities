@@ -217,7 +217,10 @@ class AmplifierAgentRun:
                 )
             invalid += 1
             self._submitted = None
-            content = [TextPart(text=resubmit_prompt(problem))]
+            content = [
+                TextPart(text=resubmit_prompt(problem)),
+                *[part for part in self._content if isinstance(part, ImagePart)],
+            ]
 
     async def _take_turn(self, session: Session, content: list[ContentPart]) -> TurnResult:
         """Start one turn and wait for its terminal event; a turn with no text keeps the earlier turn's."""
@@ -258,7 +261,7 @@ class AmplifierAgentRun:
 
     def _agent_options(self) -> AgentOptions:
         request = self._request
-        tools: list[Tool | str] | None = None
+        tools: list[Tool | str] | None = [] if request.tool_policy == "none" else None
         if request.output_schema is not None:
             submit = Tool(
                 name=SUBMIT_TOOL,
@@ -266,13 +269,13 @@ class AmplifierAgentRun:
                 input_schema=PERMISSIVE_SCHEMA,
                 handler=self._capture,
             )
-            tools = [*BUILTIN_TOOLS, submit]
+            tools = [submit] if request.tool_policy == "none" else [*BUILTIN_TOOLS, submit]
         options = AgentOptions(
             provider=self._provider,
             model=self._model,
             tools=tools,
-            skills=[str(directory) for directory in request.skill_directories],
-            mcp_servers=agent_mcp_servers(request.mcp_servers) or None,
+            skills=[] if request.tool_policy == "none" else [str(directory) for directory in request.skill_directories],
+            mcp_servers=None if request.tool_policy == "none" else agent_mcp_servers(request.mcp_servers) or None,
             # The shell and file tools are not sandboxed to the working folder; the caller's prompt bounds the agent.
             # Nothing asks for approval, as no one is there to give it.
             approvals="allow",

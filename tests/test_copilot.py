@@ -331,7 +331,7 @@ async def test_without_a_workspace_a_run_and_a_resume_each_work_in_a_temporary_f
     assert (first.text, again.text, again.session_id, fake.resumed) == ("one", "two", SESSION, [SESSION])
     created, resumed = fake.options
     assert Path(created["working_directory"]).parent == Path(resumed["working_directory"]).parent == temporary.resolve()
-    assert (created["config_directory"], created["reasoning_effort"]) == (str(temporary.parent / "session"), "high")
+    assert (created["config_directory"], created["reasoning_effort"]) == (str(temporary.parent / "session"), "low")
     assert (resumed["config_directory"], resumed["model"]) == (str(temporary.parent / "again"), "auto")
     assert "reasoning_effort" not in resumed
     assert resumed["mcp_servers"] == {"notes": {"type": "stdio", "command": "notes", "args": [], "tools": ["*"]}}
