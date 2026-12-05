@@ -18,6 +18,7 @@ import shutil
 import signal
 import sys
 import tempfile
+import time
 from typing import Any
 import uuid
 
@@ -565,7 +566,15 @@ def skills_plugin(skill_directories: list[Path]) -> Path:
         shutil.copytree(folder, partial / PLUGIN_NAME / "skills" / name)
     (partial / PLUGIN_NAME / "skills").mkdir(parents=True, exist_ok=True)
     try:
-        partial.rename(root)
+        for attempt in range(4):
+            try:
+                partial.rename(root)
+                break
+            except PermissionError:
+                if root.exists() or attempt == 3:
+                    raise
+                # A Windows scanner can briefly hold newly copied files open; do not discard a valid stage yet.
+                time.sleep(0.05 * (attempt + 1))
     except OSError:
         # Another run wrote the same plugin first.
         shutil.rmtree(partial, ignore_errors=True)

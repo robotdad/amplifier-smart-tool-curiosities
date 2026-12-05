@@ -567,3 +567,36 @@ async def test_preflight_makes_an_agent_without_tools_and_names_missing_credenti
         assert ("OPENAI_API_KEY" in raised.value.remedy, fake.calls) == (True, [])
     if failure is not None:
         assert "selector_rejected: The provider refused. Check the key." in raised.value.message
+
+
+async def test_restricted_research_has_only_the_structured_submit_tool(world: Callable[..., FakeWorld]) -> None:
+    fake = world(submits({"score": 90}, text="Evidence reviewed."))
+    run = await AmplifierAgentIntelligence().start(
+        request(
+            output_schema=SCHEMA,
+            tool_policy="none",
+            skill_directories=[Path("untrusted-skills")],
+            mcp_servers={"extra": McpServer(command="never-run")},
+        )
+    )
+    result = await run.result()
+    assert result.output == {"score": 90}
+    [options] = fake.options
+    assert options.tools is not None
+    assert len(options.tools) == 1
+    assert isinstance(options.tools[0], Tool)
+    assert options.tools[0].name == "submit"
+    assert options.skills == []
+    assert not options.mcp_servers
+    assert options.smart_tools is False
+
+
+async def test_tool_free_image_reasoning_has_no_tools(world: Callable[..., FakeWorld], tmp_path: Path) -> None:
+    fake = world(ends("success"))
+    image = tmp_path / "preview.png"
+    image.write_bytes(b"mock-image-for-transport")
+    run = await AmplifierAgentIntelligence().start(request(tool_policy="none", images=[image]))
+    result = await run.result()
+    assert result.error is None
+    assert fake.options[0].tools == []
+    assert isinstance(fake.inputs[0].content[-1], ImagePart)

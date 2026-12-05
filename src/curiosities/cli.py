@@ -1,10 +1,15 @@
 """Command line entry point for Curiosities."""
 
+import asyncio
 from collections.abc import Callable
 import io
+import json
+from pathlib import Path
 import sys
+from threading import Event
 from typing import Annotated, Any
 
+from pydantic import TypeAdapter, ValidationError
 import typer
 
 # Typer 0.27 vendors Click, so a command that overrides Click's own hooks has to speak the vendored types.
@@ -15,7 +20,8 @@ from typer.models import CommandFunctionType
 
 from curiosities import lib
 from curiosities.core.skill import DISTRIBUTION
-from curiosities.schemas import CuriositiesError
+from curiosities.library.models import DiscoverRequest, ManageRequest, SaveRequest
+from curiosities.schemas import AgentProvider, CuriositiesError, ReasoningEffort
 
 
 class CapabilityCommand(TyperCommand):
@@ -119,6 +125,68 @@ def list_intelligence_models() -> None:
     typer.echo(lib.list_intelligence_models().model_dump_json(indent=2))
 
 
+def _request(path: str) -> str:
+    return sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8")
+
+
+@app.command()
+def collect(request: str, library: Path | None = None) -> None:
+    """Retain a source or exact selection. Request is JSON file path, or - for stdin. Deterministic."""
+    typer.echo(lib.collect(SaveRequest.model_validate_json(_request(request)), library).model_dump_json(indent=2))
+
+
+@app.command()
+def manage(request: str, library: Path | None = None) -> None:
+    """Retrieve, annotate, configure and move a library. JSON request file or -. Deterministic."""
+    typer.echo(
+        json.dumps(
+            lib.manage(ManageRequest.model_validate_json(_request(request)), library), indent=2, ensure_ascii=False
+        )
+    )
+
+
+@app.command()
+def discover(
+    request: str,
+    library: Path | None = None,
+    model: str | None = None,
+    agent_provider: str | None = None,
+    reasoning_effort: str | None = "high",
+) -> None:
+    """Plan, inspect and curate references. JSON request file or -. Model-backed; Amplifier Agent default."""
+    result = asyncio.run(
+        lib.discover(
+            DiscoverRequest.model_validate_json(_request(request)),
+            library,
+            model=model,
+            agent_provider=TypeAdapter(AgentProvider | None).validate_python(agent_provider),
+            reasoning_effort=TypeAdapter(ReasoningEffort | None).validate_python(reasoning_effort),
+        )
+    )
+    typer.echo(result.model_dump_json(indent=2))
+    if result.status in {"blocked", "exhausted", "cancelled"}:
+        raise typer.Exit(1)
+
+
+@app.command()
+def gallery(selection_id: str, selection_version: str, library: Path | None = None, port: int = 0) -> None:
+    """Open a selected working set in an optional loopback gallery. Deterministic."""
+    from curiosities.library.models import GalleryRequest
+
+    view = lib.gallery(
+        GalleryRequest(selection_id=selection_id, selection_version=selection_version, port=port), library
+    )
+    typer.echo(
+        json.dumps({"url": view.url, "stop": "Ctrl+C", "actions": "Read manage actions to receive user feedback."})
+    )
+    try:
+        Event().wait()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        view.close()
+
+
 def main() -> int:
     # A Windows console or pipe defaults to a legacy code page, which cannot encode much of what a tool prints.
     for stream in (sys.stdout, sys.stderr):
@@ -126,6 +194,11 @@ def main() -> int:
             stream.reconfigure(encoding="utf-8")
     try:
         app()
+    except (ValidationError, ValueError, OSError) as error:
+        typer.echo(
+            f"Invalid request or unavailable file: {error}. Check the capability --help and source paths.", err=True
+        )
+        return 1
     except CuriositiesError as error:
         typer.echo(error, err=True)
         return 1

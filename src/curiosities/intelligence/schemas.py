@@ -42,6 +42,7 @@ class AgentRequest(BaseModel):
     """One agent run: an initial message, a model, and optionally a place to work and tools to add."""
 
     initial_message: str
+    tool_policy: Literal["full", "none"] = "full"
     model: str
     workspace: HostWorkspace | None = Field(
         default=None,

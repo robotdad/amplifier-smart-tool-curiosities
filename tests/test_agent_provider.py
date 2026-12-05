@@ -138,20 +138,27 @@ def only_installed(monkeypatch: pytest.MonkeyPatch, *agent_providers: AgentProvi
     monkeypatch.setattr(interface, "find_spec", spec)
 
 
-@pytest.mark.parametrize("first", range(len(AGENT_PROVIDERS)))
-def test_a_named_agent_provider_wins_and_without_a_name_the_first_installed_in_order_is_picked(
-    monkeypatch: pytest.MonkeyPatch, first: int
-) -> None:
-    only_installed(monkeypatch, *AGENT_PROVIDERS[first:])
+def test_default_is_amplifier_and_explicit_provider_wins(monkeypatch: pytest.MonkeyPatch) -> None:
+    only_installed(monkeypatch, *AGENT_PROVIDERS)
+    assert resolve_agent_provider() == "amplifier-agent"
+    assert resolve_agent_provider("copilot") == "copilot"
+    fake = FakeIntelligence()
+    assert select_intelligence(fake, None, None, DEFAULT_INTELLIGENCE_MODELS) == (
+        fake,
+        DEFAULT_INTELLIGENCE_MODELS["amplifier-agent"],
+    )
 
-    assert resolve_agent_provider() == AGENT_PROVIDERS[first]
-    assert resolve_agent_provider(AGENT_PROVIDERS[-1]) == AGENT_PROVIDERS[-1]
+
+def test_missing_amplifier_does_not_fall_back(monkeypatch: pytest.MonkeyPatch) -> None:
+    only_installed(monkeypatch, "copilot", "codex", "claude")
+    with pytest.raises(CuriositiesError, match="amplifier-agent"):
+        resolve_agent_provider()
 
 
 @pytest.mark.parametrize(
     ("named", "code", "extras"),
     [
-        (None, "no-agent-provider", ["all", "copilot", "amplifier-agent", "codex", "claude"]),
+        (None, "agent-provider-not-installed", ["amplifier-agent"]),
         ("copilot", "agent-provider-not-installed", ["copilot"]),
         ("amplifier-agent", "agent-provider-not-installed", ["amplifier-agent"]),
         ("codex", "agent-provider-not-installed", ["codex"]),

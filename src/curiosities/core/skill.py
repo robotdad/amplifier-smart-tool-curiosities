@@ -22,6 +22,30 @@ CAPABILITIES = (
         model_backed=False,
         skill="capabilities/intelligence_models/skills/skill_list_intelligence_models.md",
     ),
+    Capability(
+        "collect",
+        "Retain originals or selected excerpts with exact receipts.",
+        False,
+        "capabilities/collect/skills/skill_collect.md",
+    ),
+    Capability(
+        "manage",
+        "Retrieve, annotate, configure, export/import and manage a library.",
+        False,
+        "capabilities/manage/skills/skill_manage.md",
+    ),
+    Capability(
+        "discover",
+        "Plan, inspect and curate a bounded reference selection.",
+        True,
+        "capabilities/discover/skills/skill_discover.md",
+    ),
+    Capability(
+        "gallery",
+        "Present an exact selection in an optional browser gallery.",
+        False,
+        "capabilities/gallery/skills/skill_gallery.md",
+    ),
 )
 
 # Paths relative to the skill directory. Both ship inside the package, so both resolve after installation.

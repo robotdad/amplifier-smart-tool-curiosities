@@ -1,0 +1,31 @@
+# Execution and handoff
+
+Status: approved by the user on 2026-12-05. Includes the additional proposals accepted by the user on 2026-12-05. Choices listed under Left open remain engineering decisions.
+
+For the calling harness, Curiosities and agents receiving its results. The promise: a bounded assignment produces a usable, truthful return and recoverable state without losing ownership or repeating effects.
+
+**Example:** A harness asks for references for a project's intended atmosphere. Curiosities may compare keyword and atmosphere searches within the assigned limits. It returns inspected references, evidence, limits and save receipts; the harness remains responsible for presenting and using them.
+
+## Commitments
+
+1. **Carry enough context and authority.** An assignment identifies its request/version and desired outcome, optional seed references and feedback, permitted library/collection scope, project decisions relevant to this task, available source connectors, persistence authority and limits. Limits cover elapsed time, attempts/inspections and spend where relevant. References to durable artifacts are preferred over pasting an entire collection or conversation. Missing context is explicit; the tool may fetch authorized detail as needed.
+
+2. **Choose methods within bounds.** The tool may choose and revise queries, inspect permitted materials, annotate and compare, and stop when it has enough useful evidence. Deterministic library operations own identities, storage and selection resolution. Amplifier Agent supplies model-backed reasoning through the scaffold's Intelligence boundary. Domain capabilities remain library functions; wrappers add no independent behavior.
+
+3. **Bound uncertain experiments.** When a method is uncertain, the tool can run a bounded experiment within assigned authority: state the question/hypothesis, smallest discriminating trial, limits and stopping criteria, then compare observations. For example, compare subject keywords with atmosphere descriptions for retrieving references for the requested mood. Return what worked and failed; do not convert an uncertain strategy into endless search.
+
+4. **Enforce the assignment's limits.** The tool cannot broaden accounts, access scope, paid services or budgets, generate costly production media by implication, or decide the person's taste. A capability-level bound needs enforceable resource controls and observations, not just a prompt instruction. Expose configurable time, attempt, inspection, transfer and cost limits; per-call settings override library settings, which override installation defaults within available authority. Discovery and acquisition budgets are separate. Calibrate numeric defaults through bounded evaluation. If a requested cost cap cannot be enforced, report that limitation before starting under it.
+
+5. **Return usable artifacts and truthful status.** Return a compact curated packet plus links/IDs for the broader result bank: request/version and run identity, status (complete, partial, blocked, exhausted or cancelled), selected references with reasons/contrasts, evidence and inspection coverage, preview/excerpt locations, durable mutation receipts, uncertainties, budget usage where measurable and the concrete next action or missing decision. Report unmeasured cost as unknown.
+
+   A successful reference return is material the caller can actually present or use, not merely an agent's prose claim. Carry relevant project-use decisions with the artifacts so a production harness can use a camera study for motion without treating its gray materials as an aesthetic direction.
+
+6. **Recover without duplicate or stale effects.** Identify a run and checkpoint useful work before returning control. On retry inspect prior state and reconcile mutations before repeating them. Cancellation ends active owned work and confirms its terminal state; preserve useful candidates and receipts. On redirection invalidate stale publication authority, stop superseded work and carry the new request version into continuing work. Report anything that could not be stopped.
+
+7. **Keep responsibility through the handoff.** The caller remains responsible for integrating results into the creative conversation. Curiosities is responsible for its bounded task and truthful return. Exporting files does not prove the receiving harness accepted or used them.
+
+8. **Keep execution portable and configurable.** Use typed library requests/results and thin CLI JSON wrappers. Carry durable run/reference identities, relevant scoped context, artifact locations and mutation receipts. Keep requests independent of Amplifier session internals. Amplifier Agent is the default runtime; the caller or installation configures the model and credentials, with no silent provider fallback. Separate temporary execution state from retained material and use portable path handling. Library selection and portability follow [Collection and meaning](collection-and-meaning-contract.md).
+
+**Check:** Exercise successful and empty search, inaccessible sources, partial acquisition, stable selections, duplicate retries, cancellation, stale feedback and scope isolation across the integrated caller/library path. Inspect artifacts the caller can actually use. Separately evaluate relevance, diversity and fidelity to selected qualities with inspected examples. Check configuration precedence, separate discovery/acquisition budgets and refusal to proceed under an unenforceable requested cap. Verify that an experiment stops within its assigned limits and that redirection reaches active work. Scaffold conformance cannot establish domain quality or a usable gallery. Record revision, conditions, checker, observation and limitations in the [work record](../docs/WORK-RECORD.md), including any missing enforcement or live-runtime evidence.
+
+**Left open:** Exact request/result schemas, checkpoint storage, numeric budget defaults, connector/runtime enforcement mechanisms and live model qualification. Database/index choices remain engineering decisions. Default-runtime selection does not establish live credentials or inference availability. See the [implementation plan](../docs/04-implementation-plan.md) and [work record](../docs/WORK-RECORD.md).

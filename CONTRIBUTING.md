@@ -15,6 +15,8 @@ Install:
 - [Codex CLI](https://github.com/openai/codex) [signed in](https://developers.openai.com/codex/auth) with ChatGPT or an API key, for intelligent features through the `codex` agent provider.
 - [`ANTHROPIC_API_KEY` or a cloud provider's credentials](https://code.claude.com/docs/en/agent-sdk/quickstart), for intelligent features through the `claude` agent provider.
 
+For video integration tests and video operations, install FFmpeg and FFprobe on PATH. Tests skip the video fixture explicitly if FFmpeg is unavailable. The core deterministic library has no model credential requirement.
+
 ### Initial Setup
 
 1. Clone this repository and change into it.

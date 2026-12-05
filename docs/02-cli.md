@@ -34,6 +34,15 @@ curiosities list-intelligence-models
 
 `lib.list_intelligence_models()`, printed as JSON.
 
-## Adding a command
+## Reference capabilities
 
-Each command gets a section here: the invocation shape with its options and defaults, which library function it calls, and what it prints and exits with. Argument meanings belong in the library reference, not here.
+```bash
+curiosities collect REQUEST [--library PATH]
+curiosities manage REQUEST [--library PATH]
+curiosities discover REQUEST [--library PATH] [--model provider/model] [--agent-provider amplifier-agent] [--reasoning-effort high]
+curiosities gallery SELECTION_ID SELECTION_VERSION [--library PATH] [--port 0]
+```
+
+REQUEST is a UTF-8 JSON file path; `-` reads stdin. collect/manage/discover call the corresponding library function and print JSON. A partial acquisition returns a qualified receipt. Blocked, exhausted or cancelled discovery exits 1 after printing its result. A malformed request exits nonzero with an explanation. Gallery prints its private loopback URL and runs until Ctrl+C; callers can use the library handle instead.
+
+See each command's --help for request fields and return types. The library owns actions, acquisition, discovery and gallery behavior.
