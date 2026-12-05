@@ -1,0 +1,5 @@
+{
+  "manifest": "src/curiosities/SMART_TOOL.md",
+  "cli_argv": ["curiosities"],
+  "deterministic_smoke": ["manifest"]
+}
