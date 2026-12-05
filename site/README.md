@@ -14,7 +14,7 @@ python site/build.py
 python -m http.server 8786 --directory _site --bind 127.0.0.1
 ```
 
-The product build wrapper registers Curiosities and its provisional cabinet mark
+The product build wrapper registers Curiosities and its selected cabinet mark
 without modifying the shared renderer or family registry. It also copies the identity
 review to /identity/. The public page does not link to the identity review.
 Product CSS improves the contrast of explanatory text in the shared dark steps band.
@@ -27,26 +27,20 @@ from this product's formatter and type checker so it stays an exact upstream cop
 
 ## Publishing
 
-The Website workflow builds relevant pull requests and pushes. It deploys main
-updates, or an explicitly dispatched branch with publish enabled, to GitHub Pages.
-It defaults to the Microsoft overview/catalog links; individual tool links keep
-their own owners. Installation currently points to feat/reference-library because
-main still holds the initial scaffold. Change those links when the implementation
-is merged; do not direct installers to an incomplete main branch.
+The Website workflow builds relevant pull requests and pushes, then deploys main
+updates to GitHub Pages. Enable Pages with GitHub Actions as the source. The site
+uses Microsoft overview/catalog links; individual tool links keep their own owners.
+The installation prompt and documentation links use main, which carries the tool
+implementation and site together.
 
-GitHub returned HTTP 422 on 2026-12-05: the current plan does not support Pages for
-this private repository. Repository visibility has not been changed. Publication
-requires either user-approved public visibility, a Pages-capable plan, or a separate
-public website repository. A separate website repository would still leave the
-private tool unavailable to unauthenticated installers, so the product access
-decision must remain explicit.
-
-The intended URL is https://robotdad.github.io/amplifier-smart-tool-curiosities/.
-It is not live until Pages is enabled and a successful deployment is verified.
+The user approved public repository visibility and site publication on 2026-12-05.
+Site URL: https://robotdad.github.io/amplifier-smart-tool-curiosities/.
+The prior private-repository Pages restriction and deployment evidence are recorded
+in docs/WORK-RECORD.md.
 
 ## Artwork and identity
 
 The reference-desk SVG is an original illustration, labeled as such on the page.
 The three editable logo proposals are cabinet, aperture, and threads. Cabinet is
-used provisionally, not a settled identity. Preview them in identity/index.html or
+selected for now. Preview them in identity/index.html or
 identity/logo-directions.svg. No generated raster image service was used.

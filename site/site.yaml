@@ -9,11 +9,11 @@ promise:
 standfirst: A reference library for creative agents. Save the work, remember what mattered, and find the right inspiration again.
 tint: '#d4b886'
 accent: '#526b59'
-prompt: Go to https://github.com/robotdad/amplifier-smart-tool-curiosities/tree/feat/reference-library and install Curiosities and its skill. Use Amplifier Agent and preserve any existing library.
+prompt: Go to https://github.com/robotdad/amplifier-smart-tool-curiosities and install Curiosities and its skill. Use Amplifier Agent and preserve any existing library.
 prerequisites: Python 3.13+ and uv. Saving and managing references need no model. Semantic library search uses your configured model through Amplifier Agent.
 links:
   - label: Read the guide
-    url: https://github.com/robotdad/amplifier-smart-tool-curiosities/blob/feat/reference-library/docs/01-library.md
+    url: https://github.com/robotdad/amplifier-smart-tool-curiosities/blob/main/docs/01-library.md
 requests:
   title: Then ask your agent
   items:
