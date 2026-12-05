@@ -6,6 +6,8 @@ The initial implementation is available locally. Windows integration tests cover
 
 Collects, annotates and connects creative references, preserving what makes them useful across projects.
 
+The [website source and preview instructions](site/README.md) use the Amplifier Smart Tools shared theme. The site and three logo directions are ready for review; GitHub Pages publication awaits a repository visibility or hosting decision.
+
 This is a [Smart Tool](https://github.com/microsoft/amplifier-smart-tools) which is a library with a thin CLI over it and model-backed capabilities sit behind an interface so many providers can be used.
 We support [GitHub Copilot SDK](https://github.com/github/copilot-sdk), [Amplifier Agent](https://github.com/microsoft/amplifier-agent), the [OpenAI Codex SDK](https://github.com/openai/codex/tree/main/sdk/python), and the [Claude Agent SDK](https://github.com/anthropics/claude-agent-sdk-python).
 

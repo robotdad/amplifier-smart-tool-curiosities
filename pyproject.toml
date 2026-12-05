@@ -64,6 +64,7 @@ dev = [
 ]
 
 [tool.ruff]
+extend-exclude = ["site/theme"]
 line-length = 120
 target-version = "py313"
 
@@ -104,3 +105,6 @@ ban-relative-imports = "all"
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+
+[tool.ty.src]
+exclude = ["site/theme/**"]
