@@ -1,5 +1,7 @@
 # Curiosities Smart Tool
 
+Status: initial Smart Tool Creator scaffold. Reference search, collection, annotation and gallery capabilities are not implemented. The next work is to develop the vision and contracts using [Amplifier Converge](https://github.com/microsoft/amplifier-converge/blob/main/guides/agent-guide.md), before implementing domain capabilities.
+
 Collects, annotates and connects creative references, preserving what makes them useful across projects.
 
 This is a [Smart Tool](https://github.com/microsoft/amplifier-smart-tools) which is a library with a thin CLI over it and model-backed capabilities sit behind an interface so many providers can be used.
