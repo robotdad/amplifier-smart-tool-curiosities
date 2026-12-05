@@ -85,3 +85,11 @@ Final deadline/idempotency review included provider preflight in the bounded run
 User requested low as the default with higher effort available only by explicit override. Changed the shared default to low and made the CLI use that shared constant. Updated README, library/CLI documentation and discovery skill. Added regressions that inspect model requests for default low and explicit medium/high/xhigh/max through both the library and CLI, plus the low-level AgentRequest default. Existing historical high-effort entries above describe prior revisions. No automatic escalation or provider/model change was added.
 
 Verification for the low-default revision: 160 tests passed, one skipped; lock, lint, formatting and type checks passed. Updated the existing Copilot adapter test to expect low when effort is omitted. No live model calls were needed for this change.
+
+## 2026-12-05 - Clarified search ownership
+
+The user reasonably understood the contract's search/query/discovery language to concern Curiosities' library, with external search owned by the caller. The assistant had introduced the broader interpretation without surfacing it explicitly. At the user's request, revised the contracts to make library search, caller-owned external discovery and acquisition of identified references distinct. Aligned vision, decision index, walkthrough and implementation plan. Earlier external-search-connector direction is superseded; historical implementation evidence above remains historical.
+
+Implementation follow-up: remove external search planning and bundled external-search interfaces from Curiosities, preserve library retrieval and supplied-source acquisition, and verify no external search calls occur from a library query. Acquisition may retrieve the identified work and its required resources, but may not hunt for additional works. No runtime code or stored references changed in this documentation revision.
+
+Verification for this documentation-only clarification: local links and diff checks passed; prek lock/lint/format/type checks passed; 160 existing tests passed, one skipped. Those tests do not verify the new no-external-search boundary; implementation changes and corresponding regressions remain pending.

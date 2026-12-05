@@ -2,9 +2,11 @@
 
 Status: implementation authorized by the user on 2026-12-05. The initial library/CLI, retention, bounded Amplifier discovery, optional gallery and lifecycle paths are implemented. The stages below retain their design intent; delivery evidence and remaining limitations are in WORK-RECORD.md. This is an initial release candidate, not proof of every provider, format or platform.
 
+Current implementation gap: the bundled Commons external-search path and related public parameters still implement the earlier interpretation. They must be removed or relocated to the calling harness, with regressions proving that library search never initiates external discovery. This revision changes agreements and planning only.
+
 ## Boundaries of the parts
 
-The calling harness owns conversation, project direction and creative decisions. Curiosities owns bounded discovery, inspection, annotation and curation. Deterministic library operations own identities, persistence, scope, selections and receipts. Connectors acquire/search specific sources; media adapters produce supported previews, excerpts and inspection evidence. Amplifier Agent reasons through the existing Intelligence interface. The optional gallery presents library results and returns scoped actions to the caller.
+The calling harness owns conversation, project direction, creative decisions and external search. Curiosities owns selected-library search and the inspection, annotation and curation of library works and caller-supplied candidates. Deterministic library operations own identities, persistence, scope, selections and receipts. Acquisition adapters retrieve identified sources; external search integrations belong to the caller; media adapters produce supported previews, excerpts and inspection evidence. Amplifier Agent reasons through the existing Intelligence interface. The optional gallery presents library results and returns scoped actions to the caller.
 
 Keep these parts in the Curiosities repository initially. Internal reusable modules are shared library code, not separate services or repositories. Extract a separate library only when a real independent consumer and maintenance boundary justify it. Preserve the scaffold rule: domain capabilities live under capabilities/<name>/, lib.py is the public facade, and core remains limited to manifest/skill infrastructure.
 
@@ -14,7 +16,7 @@ Write typed conceptual requests/results for discover, inspect, save, retrieve, a
 
 Define work, asset, excerpt, annotation, collection, project use, working set and run identities. A selection refers to an item plus its presented selection version. A save receipt describes actual retained artifacts, missing pieces and source/version links. Define retry identity and configuration precedence before effects can occur.
 
-Evaluate one initial bundled search connector against acquisition access, credentials, source links, previews, cancellation and cost visibility. Evaluate video excerpt/page snapshot dependencies and supported formats. Qualify Amplifier Agent's tool access and cancellation: current scaffold full-access execution does not enforce the contract. Design constrained tool/workspace access and observable budget accounting before live discovery. SDK installation alone is not qualification.
+Define the candidate handoff from caller search tools: identified source URLs/files, provenance, preview locations and relevant intent. Evaluate acquisition adapters against access, credentials, source links, previews, cancellation and cost visibility. Evaluate video excerpt/page snapshot dependencies and supported formats. Qualify Amplifier Agent's tool access and cancellation: current scaffold full-access execution does not enforce the contract. Design constrained tool/workspace access and observable budget accounting before live discovery. SDK installation alone is not qualification.
 
 **Evidence:** a dependency/capability matrix, example requests/results for success and partial failure, and a bounded evaluation proposal with limits and stop criteria. No connector purchase or live paid run is implied. Implementation language, database/index and exact schemas are engineering choices once their consequences are understood.
 
@@ -36,7 +38,7 @@ Implement partial receipts, cancellation, bounded acquisition and recovery befor
 
 ## 4. Add bounded smart discovery and retrieval
 
-Connect the selected search/acquisition connector and Amplifier Agent using constrained domain operations. The model proposes queries, inspects accessible candidates, annotates evidence, compares alternatives and refines against scoped feedback. It cannot directly bypass persistence or budget controls. Search creates a working set; saving is a separate exact action with declared persistence authority.
+Use Amplifier Agent for semantic library queries, inspection of supplied candidates, annotation, comparison and scoped refinement. Remove external search planning, bundled search connectors and external-search configuration from Curiosities; the caller uses its own search capabilities and supplies identified references. Preserve source acquisition and existing saved references. It cannot directly bypass persistence or budget controls. Library retrieval or supplied candidates create a working set; saving is a separate exact action with declared persistence authority.
 
 Start retrieval with deterministic metadata/text filters plus model-assisted relevance over bounded candidates; evaluate whether semantic indexing is needed to satisfy evocative cross-media retrieval. Do not commit to an embedding service before measuring the gap. Carry inspection coverage and evidence into the returned curated packet; keep the broader bank queryable.
 

@@ -4,7 +4,7 @@ Status: proposed acceptance walkthrough using hypothetical references. No new se
 
 ## Discover and react
 
-The harness receives "Find me landscape references" and delegates a bounded discovery task with accessible sources, a small review set and agreed limits. Curiosities chooses queries and inspects candidates. It returns a varied working set with stable IDs, previews, inspection coverage and reasons. The harness shows the materials and collects reactions rather than presenting a questionnaire.
+The harness receives "Find me landscape references" and asks Curiosities to retrieve relevant works from the selected library. If new works are needed, the harness searches externally using its own tools, then supplies candidate files/URLs and inspection limits to Curiosities. Curiosities does not run the external search. It returns a varied working set with stable IDs, previews, inspection coverage and reasons. The harness shows the materials and collects reactions rather than presenting a questionnaire.
 
 "Save these two" names that exact selection version. Curiosities resolves the IDs, stores according to the agreed retention policy and returns per-item receipts. One inaccessible original yields a partial receipt, not a claim that the original is safely stored. The user can also say "keep this" without providing a project or tags.
 
